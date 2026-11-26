@@ -91,7 +91,7 @@ describe('format', () => {
     expect(formatDuration(5)).toBe('0:05');
     expect(formatDuration(214)).toBe('3:34');
     expect(formatDuration(3723)).toBe('1:02:03');
-    expect(formatDuration(undefined)).toBe('?:??');
+    expect(formatDuration(undefined)).toBe('0:00');
     expect(formatDuration(10, true)).toBe('LIVE');
   });
 
