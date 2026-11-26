@@ -14,9 +14,24 @@ export const QUEUE_PAGE_SIZE = 10;
 
 export type ControlAction = 'toggle' | 'skip' | 'stop' | 'shuffle' | 'loop' | 'voldown' | 'volup' | 'queue';
 
-export function nowPlayingEmbed(player: GuildPlayer, color: number): EmbedBuilder {
+/** The latest thing someone did, e.g. "⏸️ Alice paused". */
+export interface LastAction {
+  text: string;
+  at: Date;
+}
+
+/** Footer with the latest action; Discord shows the timestamp next to it. */
+function withLastAction(embed: EmbedBuilder, action: LastAction | undefined): EmbedBuilder {
+  return action ? embed.setFooter({ text: action.text }).setTimestamp(action.at) : embed;
+}
+
+export function queueFinishedEmbed(color: number, lastAction?: LastAction): EmbedBuilder {
+  return withLastAction(new EmbedBuilder().setColor(color).setDescription('⏹️ Queue finished.'), lastAction);
+}
+
+export function nowPlayingEmbed(player: GuildPlayer, color: number, lastAction?: LastAction): EmbedBuilder {
   const track = player.current;
-  const embed = new EmbedBuilder().setColor(color);
+  const embed = withLastAction(new EmbedBuilder().setColor(color), lastAction);
   if (!track) return embed.setDescription('Nothing is playing.');
 
   const status = player.isLoading && !player.isPlaying ? '⏳ Loading' : player.isPaused ? '⏸️ Paused' : '🎶 Now playing';

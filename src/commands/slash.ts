@@ -4,7 +4,7 @@ import { LOOP_LABELS, nextLoopMode, trackTitle } from '../ui/format.js';
 import { nowPlayingEmbed, queueEmbed, queuePager } from '../ui/views.js';
 import { checkAccess, requireConnected, requirePlaying, requireSameVoice } from './guard.js';
 import { play } from './play.js';
-import { Refusal, reply } from './respond.js';
+import { Refusal, quoted, recordAction, reply } from './respond.js';
 import type { Context } from './router.js';
 
 type Interaction = ChatInputCommandInteraction<'cached'>;
@@ -25,23 +25,30 @@ const handlers: Record<Exclude<CommandKey, 'play'>, Handler> = {
     const player = requirePlaying(music, i.guildId);
     const to = i.options.getInteger('to') ?? undefined;
     if (to && to > player.queue.size) throw new Refusal(`The queue only has ${player.queue.size} tracks.`);
+    recordAction(music, i, player, '⏭️', `skipped ${quoted(player.current)}`);
     const skipped = player.skip(to);
     await reply(music, i, `⏭️ Skipped ${skipped ? trackTitle(skipped) : 'the track'}.`);
   },
 
   async stop({ music }, i) {
-    requirePlaying(music, i.guildId).stop();
+    const player = requirePlaying(music, i.guildId);
+    recordAction(music, i, player, '⏹️', 'stopped the music');
+    player.stop();
     await reply(music, i, '⏹️ Stopped and cleared the queue.');
   },
 
   async pause({ music }, i) {
-    const paused = requirePlaying(music, i.guildId).pause();
-    await reply(music, i, paused ? '⏸️ Paused.' : 'Already paused.');
+    const player = requirePlaying(music, i.guildId);
+    if (!player.pause()) return reply(music, i, 'Already paused.');
+    recordAction(music, i, player, '⏸️', 'paused');
+    await reply(music, i, '⏸️ Paused.');
   },
 
   async resume({ music }, i) {
-    const resumed = requirePlaying(music, i.guildId).resume();
-    await reply(music, i, resumed ? '▶️ Resumed.' : 'Not paused.');
+    const player = requirePlaying(music, i.guildId);
+    if (!player.resume()) return reply(music, i, 'Not paused.');
+    recordAction(music, i, player, '▶️', 'resumed');
+    await reply(music, i, '▶️ Resumed.');
   },
 
   async queue({ music }, i) {
@@ -61,13 +68,16 @@ const handlers: Record<Exclude<CommandKey, 'play'>, Handler> = {
     const player = requireConnected(music, i.guildId);
     const level = i.options.getInteger('level');
     if (level === null) return reply(music, i, `🔊 Volume: **${player.volume}%**`);
-    await reply(music, i, `🔊 Volume set to **${player.setVolume(level)}%**.`);
+    const volume = player.setVolume(level);
+    recordAction(music, i, player, '🔊', `set the volume to ${volume}%`);
+    await reply(music, i, `🔊 Volume set to **${volume}%**.`);
   },
 
   async loop({ music }, i) {
     const player = requirePlaying(music, i.guildId);
     const mode = (i.options.getString('mode') as LoopMode | null) ?? nextLoopMode(player.loop);
     player.setLoop(mode);
+    recordAction(music, i, player, '🔁', `set loop to ${LOOP_LABELS[mode]}`);
     await reply(music, i, `🔁 Loop: **${LOOP_LABELS[mode]}**`);
   },
 
@@ -75,12 +85,15 @@ const handlers: Record<Exclude<CommandKey, 'play'>, Handler> = {
     const player = requirePlaying(music, i.guildId);
     if (player.queue.size < 2) throw new Refusal('Not enough tracks in the queue to shuffle.');
     player.shuffle();
+    recordAction(music, i, player, '🔀', 'shuffled the queue');
     await reply(music, i, `🔀 Shuffled ${player.queue.size} tracks.`);
   },
 
   async remove({ music }, i) {
-    const removed = requirePlaying(music, i.guildId).remove(i.options.getInteger('position', true));
+    const player = requirePlaying(music, i.guildId);
+    const removed = player.remove(i.options.getInteger('position', true));
     if (!removed) throw new Refusal('No track at that position.');
+    recordAction(music, i, player, '🗑️', `removed ${quoted(removed)}`);
     await reply(music, i, `🗑️ Removed ${trackTitle(removed)}.`);
   },
 
@@ -88,6 +101,7 @@ const handlers: Record<Exclude<CommandKey, 'play'>, Handler> = {
     const player = requirePlaying(music, i.guildId);
     const count = player.queue.size;
     player.clear();
+    recordAction(music, i, player, '🧹', 'cleared the queue');
     await reply(music, i, `🧹 Cleared ${count} tracks.`);
   },
 

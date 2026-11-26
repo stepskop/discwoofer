@@ -8,7 +8,7 @@ import type { ResolveResult, Track } from '../types.js';
 import { trackLine, trackTitle } from '../ui/format.js';
 import { searchPicker } from '../ui/views.js';
 import { checkChannelRule } from './guard.js';
-import { Refusal, reply } from './respond.js';
+import { Refusal, quoted, recordAction, reply } from './respond.js';
 import type { Context } from './router.js';
 
 const PICK_TTL = 10 * 60_000;
@@ -86,6 +86,13 @@ export async function enqueue(
   const added = player.add(tracks, next);
   if (added.length === 0) throw new Refusal(`📛 The queue is full (${music.options.maxQueueSize} tracks).`);
   music.emit('trackAdd', player, added, result.playlist);
+  recordAction(
+    music,
+    i,
+    player,
+    '➕',
+    result.playlist ? `added ${added.length} tracks from ${quoted(result.playlist)}` : `added ${quoted(added[0]!)}`,
+  );
 
   const skipped = tracks.length - added.length;
   let content: string;

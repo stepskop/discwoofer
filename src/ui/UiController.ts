@@ -1,8 +1,8 @@
-import { EmbedBuilder, type Message, type MessageCreateOptions } from 'discord.js';
+import type { Message, MessageCreateOptions } from 'discord.js';
 import type { GuildPlayer } from '../player/GuildPlayer.js';
 import type { MusicPlayer } from '../MusicPlayer.js';
 import type { Track } from '../types.js';
-import { controlRows, nowPlayingEmbed } from './views.js';
+import { controlRows, nowPlayingEmbed, queueFinishedEmbed, type LastAction } from './views.js';
 import { trackLine, trackTitle } from './format.js';
 
 const REFRESH_DELAY = 750;
@@ -12,11 +12,22 @@ export class UiController {
   private readonly panels = new Map<string, Message>();
   private readonly timers = new Map<string, NodeJS.Timeout>();
   private readonly silenced = new Set<string>();
+  private readonly lastActions = new Map<string, LastAction>();
 
   constructor(private readonly mp: MusicPlayer) {}
 
   private get widgets(): boolean {
     return this.mp.options.ui === 'widgets';
+  }
+
+  /**
+   * Show who did what in the panel footer, e.g. "⏸️ Alice paused". Widgets mode only: in commands
+   * mode the public command replies already show who ran them.
+   */
+  recordAction(player: GuildPlayer, text: string): void {
+    if (!this.widgets) return;
+    this.lastActions.set(player.guildId, { text, at: new Date() });
+    this.refresh(player);
   }
 
   trackStart(player: GuildPlayer, track: Track): void {
@@ -46,7 +57,7 @@ export class UiController {
       this.cancelRefresh(player);
       const panel = this.panels.get(player.guildId);
       if (panel) {
-        const embed = new EmbedBuilder().setColor(this.mp.options.embedColor).setDescription('⏹️ Queue finished.');
+        const embed = queueFinishedEmbed(this.mp.options.embedColor, this.lastActions.get(player.guildId));
         void panel.edit({ embeds: [embed], components: [] }).catch(() => this.panels.delete(player.guildId));
       }
     }
@@ -67,6 +78,7 @@ export class UiController {
   disconnect(player: GuildPlayer): void {
     this.cancelRefresh(player);
     this.silenced.delete(player.guildId);
+    this.lastActions.delete(player.guildId);
     const panel = this.panels.get(player.guildId);
     this.panels.delete(player.guildId);
     void panel?.delete().catch(() => {});
@@ -75,13 +87,9 @@ export class UiController {
   /** Render the panel payload (also used to answer button presses with an in-place update). */
   panelPayload(player: GuildPlayer) {
     return {
-      embeds: [nowPlayingEmbed(player, this.mp.options.embedColor)],
+      embeds: [nowPlayingEmbed(player, this.mp.options.embedColor, this.lastActions.get(player.guildId))],
       components: player.current ? controlRows(player, this.mp.options.customIdPrefix) : [],
     };
-  }
-
-  isPanel(player: GuildPlayer, messageId: string): boolean {
-    return this.panels.get(player.guildId)?.id === messageId;
   }
 
   /** Post a fresh panel for a new track; reuse the old one if it is still the latest message. */
