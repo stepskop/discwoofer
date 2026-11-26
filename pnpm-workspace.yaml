@@ -1,0 +1,6 @@
+onlyBuiltDependencies:
+  - bun
+  - ffmpeg-static
+
+ignoredBuiltDependencies:
+  - '@discordjs/opus'
