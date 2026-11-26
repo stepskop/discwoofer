@@ -1,6 +1,6 @@
 {
   "name": "discwoofer",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Drop-in music player for discord.js bots: slash commands, interactive widgets, YouTube, SoundCloud and Spotify.",
   "keywords": [
     "discord",
