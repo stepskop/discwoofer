@@ -198,23 +198,6 @@ src/
   ui/                embeds, panel and message formatting
 ```
 
-## Releasing
-
-CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every pull request and push. On `main`, it also publishes to npm when the `version` in `package.json` isn't on npm yet, then tags the commit and creates a GitHub release. Versions with a pre-release suffix (`1.0.0-beta.1`) are published under the `next` tag.
-
-To release, bump the version and merge to `main`:
-
-```sh
-npm version patch   # or minor / major / prerelease --preid beta
-git push --follow-tags
-```
-
-Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored in GitHub. One-time setup:
-
-1. npm can't trust-publish a package that doesn't exist yet, so publish the first version by hand: `npm login`, then `npm publish --access public` (runs typecheck, tests and build first).
-2. On npmjs.com, open the package → **Settings** → **Trusted publishing** → **GitHub Actions**, and enter owner `stepskop`, repository `discwoofer`, workflow `ci.yml`. A new trusted publisher must publish within 2 days, or it expires.
-3. Optional: under **Publishing access**, require two-factor authentication and disallow tokens, so only CI can publish.
-
 ## License
 
 MIT
