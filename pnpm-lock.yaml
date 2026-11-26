@@ -8,16 +8,16 @@ importers:
 
   .:
     dependencies:
-      '@discordjs/opus':
-        specifier: '>=0.9'
-        version: 0.11.0
+      '@discordjs/voice':
+        specifier: ^0.19.2
+        version: 0.19.2(@discordjs/opus@0.11.0)(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(ffmpeg-static@5.3.0)(opusscript@0.0.8)
+      opusscript:
+        specifier: ^0.0.8
+        version: 0.0.8
       youtubei.js:
         specifier: ^18.3.0
         version: 18.3.0
     devDependencies:
-      '@discordjs/voice':
-        specifier: ^0.19.2
-        version: 0.19.2(@discordjs/opus@0.11.0)(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(ffmpeg-static@5.3.0)(opusscript@0.0.8)
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
@@ -30,9 +30,6 @@ importers:
       ffmpeg-static:
         specifier: ^5.3.0
         version: 5.3.0
-      opusscript:
-        specifier: ^0.0.8
-        version: 0.0.8
       tsdown:
         specifier: ^0.21.10
         version: 0.21.10(typescript@6.0.3)
@@ -1370,6 +1367,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
       - supports-color
+    optional: true
 
   '@discordjs/opus@0.11.0':
     dependencies:
@@ -1378,6 +1376,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
       - supports-color
+    optional: true
 
   '@discordjs/rest@2.6.3':
     dependencies:
@@ -1759,7 +1758,8 @@ snapshots:
 
   '@vladfrangu/async_event_emitter@2.4.7': {}
 
-  abbrev@1.1.1: {}
+  abbrev@1.1.1:
+    optional: true
 
   agent-base@6.0.2:
     dependencies:
@@ -1767,16 +1767,19 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ansi-regex@5.0.1: {}
+  ansi-regex@5.0.1:
+    optional: true
 
   ansis@4.5.0: {}
 
-  aproba@2.1.0: {}
+  aproba@2.1.0:
+    optional: true
 
   are-we-there-yet@2.0.0:
     dependencies:
       delegates: 1.0.0
       readable-stream: 3.6.2
+    optional: true
 
   assertion-error@2.0.1: {}
 
@@ -1786,7 +1789,8 @@ snapshots:
       estree-walker: 3.0.3
       pathe: 2.0.3
 
-  balanced-match@1.0.2: {}
+  balanced-match@1.0.2:
+    optional: true
 
   birpc@4.2.0: {}
 
@@ -1794,6 +1798,7 @@ snapshots:
     dependencies:
       balanced-match: 1.0.2
       concat-map: 0.0.1
+    optional: true
 
   buffer-from@1.1.2: {}
 
@@ -1818,11 +1823,14 @@ snapshots:
 
   chai@6.3.0: {}
 
-  chownr@2.0.0: {}
+  chownr@2.0.0:
+    optional: true
 
-  color-support@1.1.3: {}
+  color-support@1.1.3:
+    optional: true
 
-  concat-map@0.0.1: {}
+  concat-map@0.0.1:
+    optional: true
 
   concat-stream@2.0.0:
     dependencies:
@@ -1831,7 +1839,8 @@ snapshots:
       readable-stream: 3.6.2
       typedarray: 0.0.6
 
-  console-control-strings@1.1.0: {}
+  console-control-strings@1.1.0:
+    optional: true
 
   debug@4.4.3:
     dependencies:
@@ -1839,7 +1848,8 @@ snapshots:
 
   defu@6.1.7: {}
 
-  delegates@1.0.0: {}
+  delegates@1.0.0:
+    optional: true
 
   detect-libc@2.1.2: {}
 
@@ -1866,7 +1876,8 @@ snapshots:
 
   dts-resolver@2.1.3: {}
 
-  emoji-regex@8.0.0: {}
+  emoji-regex@8.0.0:
+    optional: true
 
   empathic@2.1.0: {}
 
@@ -1900,8 +1911,10 @@ snapshots:
   fs-minipass@2.1.0:
     dependencies:
       minipass: 3.3.6
+    optional: true
 
-  fs.realpath@1.0.0: {}
+  fs.realpath@1.0.0:
+    optional: true
 
   fsevents@2.3.3:
     optional: true
@@ -1917,6 +1930,7 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
       wide-align: 1.1.5
+    optional: true
 
   get-tsconfig@4.14.3:
     dependencies:
@@ -1930,8 +1944,10 @@ snapshots:
       minimatch: 3.1.5
       once: 1.4.0
       path-is-absolute: 1.0.1
+    optional: true
 
-  has-unicode@2.0.1: {}
+  has-unicode@2.0.1:
+    optional: true
 
   hookable@6.1.2: {}
 
@@ -1952,10 +1968,12 @@ snapshots:
     dependencies:
       once: 1.4.0
       wrappy: 1.0.2
+    optional: true
 
   inherits@2.0.4: {}
 
-  is-fullwidth-code-point@3.0.0: {}
+  is-fullwidth-code-point@3.0.0:
+    optional: true
 
   jsesc@3.1.0: {}
 
@@ -2021,39 +2039,48 @@ snapshots:
   make-dir@3.1.0:
     dependencies:
       semver: 6.3.2
+    optional: true
 
   meriyah@7.4.3: {}
 
   minimatch@3.1.5:
     dependencies:
       brace-expansion: 1.1.22
+    optional: true
 
   minipass@3.3.6:
     dependencies:
       yallist: 4.0.0
+    optional: true
 
-  minipass@5.0.0: {}
+  minipass@5.0.0:
+    optional: true
 
   minizlib@2.1.2:
     dependencies:
       minipass: 3.3.6
       yallist: 4.0.0
+    optional: true
 
-  mkdirp@1.0.4: {}
+  mkdirp@1.0.4:
+    optional: true
 
   ms@2.1.3: {}
 
   nanoid@3.3.20: {}
 
-  node-addon-api@8.9.2: {}
+  node-addon-api@8.9.2:
+    optional: true
 
   node-fetch@2.7.0:
     dependencies:
       whatwg-url: 5.0.0
+    optional: true
 
   nopt@5.0.0:
     dependencies:
       abbrev: 1.1.1
+    optional: true
 
   npmlog@5.0.1:
     dependencies:
@@ -2061,8 +2088,10 @@ snapshots:
       console-control-strings: 1.1.0
       gauge: 3.0.2
       set-blocking: 2.0.0
+    optional: true
 
-  object-assign@4.1.1: {}
+  object-assign@4.1.1:
+    optional: true
 
   obug@2.2.1: {}
 
@@ -2071,12 +2100,14 @@ snapshots:
   once@1.4.0:
     dependencies:
       wrappy: 1.0.2
+    optional: true
 
   opusscript@0.0.8: {}
 
   parse-cache-control@1.0.1: {}
 
-  path-is-absolute@1.0.1: {}
+  path-is-absolute@1.0.1:
+    optional: true
 
   pathe@2.0.3: {}
 
@@ -2111,6 +2142,7 @@ snapshots:
   rimraf@3.0.2:
     dependencies:
       glob: 7.2.3
+    optional: true
 
   rolldown-plugin-dts@0.23.2(rolldown@1.0.0-rc.17)(typescript@6.0.3):
     dependencies:
@@ -2175,13 +2207,16 @@ snapshots:
 
   safe-buffer@5.2.1: {}
 
-  semver@6.3.2: {}
+  semver@6.3.2:
+    optional: true
 
   semver@7.8.6: {}
 
-  set-blocking@2.0.0: {}
+  set-blocking@2.0.0:
+    optional: true
 
-  signal-exit@3.0.7: {}
+  signal-exit@3.0.7:
+    optional: true
 
   source-map-js@1.2.4: {}
 
@@ -2192,6 +2227,7 @@ snapshots:
       emoji-regex: 8.0.0
       is-fullwidth-code-point: 3.0.0
       strip-ansi: 6.0.1
+    optional: true
 
   string_decoder@1.3.0:
     dependencies:
@@ -2200,6 +2236,7 @@ snapshots:
   strip-ansi@6.0.1:
     dependencies:
       ansi-regex: 5.0.1
+    optional: true
 
   tar@6.2.1:
     dependencies:
@@ -2209,6 +2246,7 @@ snapshots:
       minizlib: 2.1.2
       mkdirp: 1.0.4
       yallist: 4.0.0
+    optional: true
 
   tinybench@6.2.5: {}
 
@@ -2219,7 +2257,8 @@ snapshots:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
 
-  tr46@0.0.3: {}
+  tr46@0.0.3:
+    optional: true
 
   tree-kill@1.2.2: {}
 
@@ -2305,24 +2344,29 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  webidl-conversions@3.0.1: {}
+  webidl-conversions@3.0.1:
+    optional: true
 
   whatwg-url@5.0.0:
     dependencies:
       tr46: 0.0.3
       webidl-conversions: 3.0.1
+    optional: true
 
   why-is-node-running@3.2.1: {}
 
   wide-align@1.1.5:
     dependencies:
       string-width: 4.2.3
+    optional: true
 
-  wrappy@1.0.2: {}
+  wrappy@1.0.2:
+    optional: true
 
   ws@8.23.0: {}
 
-  yallist@4.0.0: {}
+  yallist@4.0.0:
+    optional: true
 
   youtubei.js@18.3.0:
     dependencies:

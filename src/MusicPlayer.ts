@@ -15,6 +15,7 @@ import { InteractionRouter } from './commands/router.js';
 import { resolveOptions, type MusicPlayerOptions, type ResolvedOptions } from './options.js';
 import { GuildPlayer } from './player/GuildPlayer.js';
 import { Sources } from './sources/Sources.js';
+import { findMissingTools, missingToolsMessage } from './systemTools.js';
 import type { PlaylistInfo, Requester, Track } from './types.js';
 import { UiController } from './ui/UiController.js';
 
@@ -55,6 +56,7 @@ export class MusicPlayer extends EventEmitter<MusicPlayerEvents> {
   readonly ui: UiController;
   private readonly router: InteractionRouter;
   private readonly clientListeners: [string, (...args: never[]) => unknown][] = [];
+  private systemToolsChecked = false;
 
   constructor(
     readonly client: Client,
@@ -106,6 +108,7 @@ export class MusicPlayer extends EventEmitter<MusicPlayerEvents> {
 
   /** Get or create the server's player and connect it to `channel`. */
   async join(channel: VoiceBasedChannel, textChannel?: SendableChannels | null): Promise<GuildPlayer> {
+    this.checkSystemTools();
     let player = this.players.get(channel.guild.id);
     if (!player) {
       player = new GuildPlayer(this, channel.guild);
@@ -147,6 +150,15 @@ export class MusicPlayer extends EventEmitter<MusicPlayerEvents> {
   /** @internal Voice connection group, so several bots can share one process. */
   get voiceGroup(): string {
     return this.client.user?.id ?? 'default';
+  }
+
+  /** Warn once, on first use, when FFmpeg or yt-dlp is missing. */
+  private checkSystemTools() {
+    if (this.systemToolsChecked) return;
+    this.systemToolsChecked = true;
+    void findMissingTools(this.options.ytdlp.path).then((missing) => {
+      if (missing.length) console.warn(missingToolsMessage(missing));
+    });
   }
 
   private listen(event: string, fn: (...args: never[]) => unknown) {

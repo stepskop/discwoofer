@@ -13,19 +13,23 @@ const music = new MusicPlayer(client, {
 
 ## Requirements
 
-- Node.js **22.12+** (or Bun)
-- `discord.js` 14 and `@discordjs/voice` 0.19 (peer dependencies)
-- An Opus encoder: `@discordjs/opus` (native, faster) **or** `opusscript` (pure JS)
-- FFmpeg: `ffmpeg-static` **or** `ffmpeg` on your `PATH`
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation) on your `PATH`. It streams the audio. Keep it updated (`yt-dlp -U`), since YouTube changes often.
+- Node.js **22.12+** or Bun
+- `discord.js` 14
+- Two programs on your `PATH`:
+  - [FFmpeg](https://ffmpeg.org/download.html), which converts the audio
+  - [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation), which fetches it. Keep it updated (`yt-dlp -U`), since YouTube changes often.
 
 ```sh
-pnpm add discwoofer discord.js @discordjs/voice @discordjs/opus ffmpeg-static
+pnpm add discwoofer discord.js
+
+brew install ffmpeg yt-dlp      # macOS
+apk add ffmpeg yt-dlp           # Alpine / Docker
+apt install ffmpeg && pipx install yt-dlp   # Debian / Ubuntu (apt's yt-dlp is usually outdated)
 ```
 
-With pnpm 10+, allow the build scripts of `@discordjs/opus` and `ffmpeg-static` (`pnpm approve-builds`), or they won't work.
+Everything else (`@discordjs/voice`, an Opus encoder) comes with the package. For lower CPU use you can also install the native encoder `@discordjs/opus`; it's picked up automatically (with pnpm 10+, allow its build script via `pnpm approve-builds`).
 
-Your client needs the `Guilds` and `GuildVoiceStates` intents.
+Your client needs the `Guilds` and `GuildVoiceStates` intents. If FFmpeg or yt-dlp is missing, the player logs a warning the first time it joins a voice channel.
 
 ## What it plays
 
@@ -166,7 +170,7 @@ music.on('error', (error, player, track) => {}); // without a listener, errors a
 
 ## Troubleshooting
 
-- **No sound, or `Cannot find module '@discordjs/opus'`**: install an Opus encoder and FFmpeg. Run `console.log(generateDependencyReport())` (from `@discordjs/voice`) to see what is missing.
+- **`FFmpeg not found`**: install FFmpeg and make sure `ffmpeg` is on the `PATH` of the process running the bot.
 - **`yt-dlp not found`**: install yt-dlp, or set `ytdlp.path` / `YTDLP_PATH`.
 - **YouTube errors such as "Sign in to confirm you're not a bot"**: update yt-dlp first. On server IPs you may need cookies: `ytdlp: { args: ['--cookies', 'cookies.txt'] }`. Add `'soundcloud'` to `sources` so songs fall back to SoundCloud meanwhile.
 - **A Spotify playlist stops at 100 tracks**: add Spotify credentials.

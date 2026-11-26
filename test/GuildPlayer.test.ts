@@ -39,11 +39,11 @@ vi.mock('@discordjs/voice', async (importActual) => {
   return {
     ...actual,
     createAudioPlayer: () => new FakeAudioPlayer(),
-    createAudioResource: (_stream: unknown, opts: { metadata: Track }) => ({
-      metadata: opts.metadata,
-      playbackDuration: 0,
-      volume: { setVolumeLogarithmic: vi.fn() },
-    }),
+    createAudioResource: (_stream: unknown, opts: { metadata: Track }) => {
+      // What prism-media throws when FFmpeg isn't installed.
+      if (opts.metadata.title === 'no-ffmpeg') throw new Error('FFmpeg/avconv not found!');
+      return { metadata: opts.metadata, playbackDuration: 0, volume: { setVolumeLogarithmic: vi.fn() } };
+    },
   };
 });
 
@@ -174,6 +174,16 @@ describe('GuildPlayer', () => {
     audio.finish();
     await flush();
     expect(started()).toEqual(['a', 'b']);
+  });
+
+  it('closes the stream and explains the fix when FFmpeg is missing', async () => {
+    const stream = Readable.from([]);
+    const { player, manager, started } = setup(async (track) => (track.title === 'no-ffmpeg' ? stream : Readable.from([])));
+    player.add([t('no-ffmpeg'), t('next')]);
+    await flush();
+    expect(stream.destroyed).toBe(true);
+    expect(manager.ui.trackFailed.mock.calls[0]?.[2]).toHaveProperty('message', expect.stringContaining('Install ffmpeg'));
+    expect(started()).toEqual(['next']);
   });
 
   it('pause and resume', async () => {

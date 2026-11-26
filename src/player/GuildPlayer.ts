@@ -11,8 +11,10 @@ import {
   type AudioResource,
   type VoiceConnection,
 } from '@discordjs/voice';
+import type { Readable } from 'node:stream';
 import type { Guild, SendableChannels, VoiceBasedChannel } from 'discord.js';
 import type { MusicPlayer } from '../MusicPlayer.js';
+import { explainFfmpegError } from '../systemTools.js';
 import type { LoopMode, Track } from '../types.js';
 import { TrackQueue } from './TrackQueue.js';
 
@@ -258,11 +260,7 @@ export class GuildPlayer {
             stream.destroy();
             return;
           }
-          const resource = createAudioResource(stream, {
-            inputType: StreamType.Arbitrary,
-            inlineVolume: true,
-            metadata: track,
-          });
+          const resource = this.createResource(stream, track);
           resource.volume?.setVolumeLogarithmic(this.volume / 100);
           this.resource = resource;
           this.failedResource = null;
@@ -280,6 +278,16 @@ export class GuildPlayer {
       }
     } finally {
       if (id === this.loadId) this.loading = false;
+    }
+  }
+
+  /** Wrap the stream for playback; closes it (and its yt-dlp process) if that fails. */
+  private createResource(stream: Readable, track: Track): AudioResource<Track> {
+    try {
+      return createAudioResource(stream, { inputType: StreamType.Arbitrary, inlineVolume: true, metadata: track });
+    } catch (error) {
+      stream.destroy();
+      throw explainFfmpegError(error);
     }
   }
 
