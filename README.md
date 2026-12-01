@@ -69,7 +69,7 @@ Commands only work in servers. Control commands require the user to be in the bo
 ### UI modes
 
 - **`commands`** (default): plain slash commands. Replies are public and each new track is announced in the channel.
-- **`widgets`**: a now-playing panel with buttons (play/pause, skip, stop, shuffle, loop, volume, queue) that updates as the state changes. Its footer shows who did the latest action and when (for example "⏸️ Alice paused" or "⏭️ Bob skipped …"). Typing a search into `/play` (without picking an autocomplete result) shows a menu to choose from. Command replies are ephemeral, since the panel shows the state.
+- **`widgets`**: a now-playing panel with buttons (play/pause, skip, stop, shuffle, loop, volume, queue) that updates as the state changes.
 
 ## Options
 
