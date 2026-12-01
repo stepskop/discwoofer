@@ -1,4 +1,10 @@
+<div align="center">
+  <picture>
+    <img src="assets/discwoofer.svg" alt="discwoofer - Music capabilities for your bot" width="60">
+  </picture>
+
 # discwoofer
+</div>
 
 Drop-in music player for [discord.js](https://discord.js.org) bots. One class adds slash commands, a queue and an optional interactive "now playing" panel. It plays YouTube, SoundCloud and Spotify links, and plain text searches.
 
